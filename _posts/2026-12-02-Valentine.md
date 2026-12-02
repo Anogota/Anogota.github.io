@@ -7,7 +7,7 @@ box_os: "Linux"
 box_difficulty: "Easy"
 box_image: /assets/images/machines/valentine.png
 categories: [hackthebox]
-tags: [hackthebox, Web Application, Vulnerability Assessment, Session Management and Hijacking, Software & OS exploitation, Weak Permissions, SSL, heartbleed, CVE]
+tags: [hackthebox, Web Application, Vulnerability Assessment, Session Management and Hijacking, Software & OS exploitation, Weak Permissions, SSL, heartbleed, CVE, tmux]
 ---
 
 Valentine is a very unique medium difficulty machine which focuses on the Heartbleed vulnerability, which had devastating impact on systems across the globe.
