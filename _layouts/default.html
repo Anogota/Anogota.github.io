@@ -30,7 +30,7 @@
       </nav>
     </header>
 
-    <div class="container-lg px-3 my-5 markdown-body">
+    <div class="container-lg px-3 my-5 markdown-body{% if page.collection == 'AD_metodology' or page.url == '/AD_metodology/' %} ad-wide{% endif %}">
       {{ content }}
 
       {% if site.github.private != true and site.github.license %}
