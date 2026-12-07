@@ -859,3 +859,24 @@ html.post-smooth-scroll { scroll-behavior: smooth; }
   .blog-layout-wrapper:has(.ad-wide) .main-article-content { max-width: 1100px !important; }
 }
 
+
+/* ---------- PortSwigger page: flat lab list ---------- */
+.ps-page .pwn-counter { margin-bottom: 28px; }
+.ps-page ul.ps-labs { list-style: none !important; padding: 0 !important; margin: 0 !important; }
+.ps-page .ps-lab { display: flex; align-items: baseline; gap: 16px; margin: 0 0 18px !important; padding: 0; background: none; border: none; }
+.ps-page .ps-level { flex: 0 0 96px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; }
+.ps-page .ps-level-apprentice { color: #70d62b; }
+.ps-page .ps-level-practitioner { color: #3aa0ff; }
+.ps-page .ps-level-expert { color: #b67cff; }
+.ps-page a.ps-title { flex: 1 1 auto; min-width: 0; color: #4A9EFF !important; text-decoration: none; font-size: 15px; line-height: 1.45; overflow-wrap: anywhere; }
+.ps-page a.ps-title:hover { text-decoration: underline; }
+.ps-page a.ps-title code { font-size: 12px; color: #E8E4B0 !important; background: none !important; border: none !important; padding: 0 !important; }
+.ps-page .ps-status { flex: 0 0 auto; font-size: 12px; white-space: nowrap; }
+.ps-page .ps-solved { color: #9FEF00; }
+.ps-page .ps-unsolved { color: #888; }
+@media (max-width: 600px) {
+  .ps-page .ps-lab { flex-wrap: wrap; gap: 2px 12px; }
+  .ps-page .ps-level { flex-basis: auto; }
+  .ps-page a.ps-title { flex-basis: 100%; order: 3; }
+}
+
