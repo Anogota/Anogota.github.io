@@ -357,8 +357,12 @@ reset; sh 1>&0 2>&0
 26e0d2e92df14f8884c4cb*******
 ```
 
-### Sumnary
+### Summary
 
+Attack chain: content discovery revealed a hidden OpenNetAdmin 18.1.1 instance → exploited unauthenticated command injection in its AJAX ws_ping feature → www-data shell → found database credentials in a config file (n1nj4W4rri0R!) → reused the password over SSH as jimmy → LinPEAS revealed a locally-bound internal site on port 52846 hosted under a different user (joanna, via Apache MPM-ITK) → found a leaked encrypted private SSH key for joanna inside that internal app's source → cracked the key's passphrase with John the Ripper and rockyou.txt → SSH as joanna → a narrowly-scoped sudo rule allowing /bin/nano /opt/priv → abused nano's command-execution feature (GTFOBins) to spawn a root shell.
+
+This box was a great demonstration of how internal-only services (bound to 127.0.0.1) aren't actually "hidden" once you have any shell on the box — curl from the inside reaches them just fine. It also reinforced two recurring lessons from previous boxes: credentials get reused far more than they should, and even a single allowed sudo command, if it's an editor or similar tool, can usually be escalated through GTFOBins.
+Remediation: never store database or service credentials in plaintext config files reachable by the web server user, don't reuse passwords across different accounts and services, encrypt private keys with strong passphrases, and avoid granting sudo access to interactive programs like text editors — they almost always have a documented privilege-escalation path.
 
 <script>
 document.addEventListener("DOMContentLoaded", function() {
