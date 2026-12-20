@@ -159,13 +159,27 @@ cat /var/log/squid/access.log.1 | grep .htb
 1753229688.902      0 192.168.68.50 TCP_DENIED/403 3807 GET http://offramp.expressway.htb - HIER_NONE/- text/html
 ```
 And found `offramp.expressway.htb`
+Also I can found those information in /etc/sudoers
+```terminal
+# Host alias specification
+Host_Alias     SERVERS        = expressway.htb, offramp.expressway.htb
+Host_Alias     PROD           = expressway.htb
+ike            SERVERS, !PROD = NOPASSWD:ALL
+ike         offramp.expressway.htb  = NOPASSWD:ALL
+```
 ```terminal
 ike@expressway:/var/log/squid$ sudo -h offramp.expressway.htb -i
 root@expressway:~# cat /root/root.txt
 c131a8afead3d1f35685bb*******
 ```
 And here it is, got a root.
-### Sumary
+### Summary
+
+Attack chain: TCP nmap scan showed only SSH, so pivoted to UDP and found TFTP + ISAKMP (IKE) exposed → brute-forced TFTP filenames via Metasploit's tftpbrute to find ciscortr.cfg and prestige.bin → config file revealed a redacted IKE username → used ike-scan in Aggressive Mode (-A -P) to leak the IKE PSK hash → cracked it offline with psk-crack against rockyou → recovered plaintext password and logged in over SSH as ike → found group membership in proxy → searched files owned by that group and found Squid access logs referencing an internal-only vhost (offramp.expressway.htb) → exploited CVE-2025-32462 (sudo hostname-restriction bypass via spoofed -h) using that hostname to run sudo as root.
+
+This box was a great example of attacking a protocol rarely seen in CTF writeups: IKE/IPsec Aggressive Mode, where the PSK hash is exposed to any unauthenticated party who completes the handshake — once leaked, it's just an offline dictionary attack away from plaintext credentials. The privesc chain was equally interesting as a "connect the dots" exercise: a low-privilege group membership (proxy) gave read access to log files that leaked an internal hostname, which was the missing piece needed to exploit a very recent, narrowly-scoped sudo CVE.
+
+Remediation: disable IKE Aggressive Mode in favor of Main Mode (which doesn't expose the PSK hash before authentication), or at minimum enforce a long, high-entropy PSK that resists offline cracking; patch sudo to a version unaffected by CVE-2025-32462; and restrict read access to service logs (e.g., Squid) to prevent low-privilege users from harvesting internal hostnames or other reconnaissance data useful for further attacks.
 
 
 <script>
