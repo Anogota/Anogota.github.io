@@ -234,8 +234,13 @@ uid=0(root) gid=0(root) groups=0(root),4(adm),1000(larissa)
 # cat /root/root.txt
 3415a415bbccf061e0a37*******
 ```
-### Sumary
+### Summary
 
+Attack chain: content discovery on the main site found nothing interesting, but reviewing the homepage source revealed a hostname (board.htb) → added it to /etc/hosts and brute-forced vhosts with gobuster, finding crm.board.htb running Dolibarr 17.0.0 → logged in with default credentials admin:admin → exploited CVE-2023-30253, an authenticated RCE in Dolibarr's Website module that bypasses PHP-injection sanitization when creating custom web pages → got a www-data shell → found the Dolibarr conf.php containing the database password in plaintext → reused that password for the only local user, larissa, over SSH (classic password reuse) → ran linpeas, which flagged CVE-2022-37706, a SUID privilege-escalation bug in enlightenment_sys → exploited it by crafting a directory name under /tmp containing a shell command separator (;), passing it as a "device" argument to a mount command the SUID binary builds and runs via system(), which caused the injected command to execute as root.
+
+This box paired a well-known CMS RCE pattern (a "safe" page-builder feature whose input sanitization can be bypassed to smuggle executable PHP) with a nicely explained classic SUID/command-injection bug: enlightenment_sys trusted that a path starting with /dev/ was safe to hand to system(), but never checked for shell metacharacters later in the string, so a semicolon in a crafted directory name was enough to break out of the intended mount command and run anything as root. The password-reuse step (one plaintext DB credential from a config file) was, as usual, the quiet connective tissue between the two bigger vulnerabilities.
+
+Remediation: change default credentials on any CMS/admin panel immediately after installation and patch Dolibarr past the version affected by CVE-2023-30253; never store database or application credentials in plaintext inside web-accessible config files, and enforce unique passwords per account/service so one leaked credential can't be reused to pivot between the web app and SSH; and remove or patch unused SUID binaries like enlightenment_sys on servers that don't actually need the Enlightenment desktop environment, since any SUID-root helper that shells out via system() without rigorous input sanitization is a privilege-escalation risk by design.
 
 <script>
 document.addEventListener("DOMContentLoaded", function() {
